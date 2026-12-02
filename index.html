@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>wyx · 生日快乐</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 通用 SVG 资源 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="tierA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc6d6"/>
+      <stop offset="45%" stop-color="#ff8fab"/>
+      <stop offset="100%" stop-color="#e05f86"/>
+    </linearGradient>
+    <linearGradient id="tierB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffdbe4"/>
+      <stop offset="100%" stop-color="#ff9dba"/>
+    </linearGradient>
+    <linearGradient id="frosting" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf9"/>
+      <stop offset="100%" stop-color="#ffe6d8"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff6b4a"/>
+      <stop offset="55%" stop-color="#ffb347"/>
+      <stop offset="100%" stop-color="#fff0b0"/>
+    </linearGradient>
+    <pattern id="candleStripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <rect width="9" height="9" fill="#fff5e8"/>
+      <rect width="4.5" height="9" fill="#ff9fbb"/>
+    </pattern>
+    <pattern id="tierStripe" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="rgba(255,255,255,0)"/>
+      <rect x="9" width="6" height="24" fill="rgba(255,255,255,.28)"/>
+    </pattern>
+
+    <!-- 首页小蛋糕按钮 -->
+    <symbol id="cake-icon" viewBox="0 0 160 132">
+      <ellipse cx="80" cy="121" rx="60" ry="7" fill="rgba(255,255,255,.13)"/>
+      <rect x="24" y="66" width="112" height="46" rx="10" fill="url(#tierA)"/>
+      <rect x="24" y="66" width="112" height="46" rx="10" fill="url(#tierStripe)"/>
+      <rect x="16" y="52" width="128" height="20" rx="10" fill="url(#frosting)"/>
+      <circle cx="34" cy="70" r="8" fill="url(#frosting)"/>
+      <circle cx="62" cy="73" r="9" fill="url(#frosting)"/>
+      <circle cx="98" cy="73" r="9" fill="url(#frosting)"/>
+      <circle cx="126" cy="70" r="8" fill="url(#frosting)"/>
+      <rect x="76" y="26" width="8" height="30" rx="4" fill="url(#candleStripe)"/>
+      <line x1="80" y1="26" x2="80" y2="19" stroke="#7a4b32" stroke-width="2"/>
+      <g transform="translate(80,26)"><path class="flame" d="M0 0 C-5.5 -7 -4.5 -15 0 -22 C4.5 -15 5.5 -7 0 0 Z" fill="url(#flame)"/></g>
+      <circle cx="46" cy="92" r="3" fill="#fff" opacity=".45"/>
+      <circle cx="80" cy="98" r="3" fill="#fff" opacity=".35"/>
+      <circle cx="114" cy="92" r="3" fill="#fff" opacity=".45"/>
+    </symbol>
+  </defs>
+</svg>
+
+<canvas id="fx"></canvas>
+<div class="flash" id="flash"></div>
+
+<button class="mute-btn" id="muteBtn" type="button" aria-label="关闭声音" title="关闭声音">
+  <svg class="ico ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+    <path d="M16.5 8.7a4.7 4.7 0 0 1 0 6.6"/>
+    <path d="M19 6a8.4 8.4 0 0 1 0 12"/>
+  </svg>
+  <svg class="ico ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+    <path d="M16.5 9.5l5 5m0-5l-5 5"/>
+  </svg>
+</button>
+
+<div class="audio-hint" id="audioHint">轻触屏幕，开启生日歌</div>
+
+<main id="app">
+
+  <!-- 首页 -->
+  <section class="scene scene-home active" id="scene-home">
+    <div class="home-inner">
+      <p class="eyebrow">HAPPY BIRTHDAY</p>
+      <h1 class="brand">wyx</h1>
+      <p class="brand-sub">今天，为你点亮三份小惊喜</p>
+
+      <div class="cake-row">
+        <button class="cake-btn" type="button" data-target="wish" aria-label="烟花祝福">
+          <svg class="cake-art" viewBox="0 0 160 132" aria-hidden="true"><use href="#cake-icon"></use></svg>
+          <span class="cake-label">烟花祝福</span>
+        </button>
+        <button class="cake-btn" type="button" data-target="cake" aria-label="许愿蛋糕">
+          <svg class="cake-art" viewBox="0 0 160 132" aria-hidden="true"><use href="#cake-icon"></use></svg>
+          <span class="cake-label">许愿蛋糕</span>
+        </button>
+        <button class="cake-btn" type="button" data-target="gift" aria-label="惊喜礼盒">
+          <svg class="cake-art" viewBox="0 0 160 132" aria-hidden="true"><use href="#cake-icon"></use></svg>
+          <span class="cake-label">惊喜礼盒</span>
+        </button>
+      </div>
+
+      <p class="tip">点击蛋糕，开启祝福</p>
+    </div>
+  </section>
+
+  <!-- 烟花祝福 -->
+  <section class="scene scene-wish" id="scene-wish">
+    <div class="wish-card">
+      <p class="wish-tag">FOR wyx</p>
+      <h2 class="wish-text" id="wishText"></h2>
+      <div class="wish-line"></div>
+      <p class="wish-from">愿你被这个世界温柔以待</p>
+    </div>
+    <button class="back-btn" type="button" data-back>← 回到蛋糕</button>
+  </section>
+
+  <!-- 许愿蛋糕 -->
+  <section class="scene scene-cake" id="scene-cake">
+    <div class="cake-scene-inner">
+      <h2 class="scene-title">许个愿，再吹灭蜡烛</h2>
+      <div class="cake-big" id="cakeBig">
+        <svg class="cake-svg" viewBox="0 0 360 420" role="img" aria-label="插着蜡烛的生日蛋糕">
+          <ellipse cx="180" cy="388" rx="148" ry="22" fill="rgba(255,255,255,.08)"/>
+          <ellipse cx="180" cy="382" rx="128" ry="16" fill="rgba(255,255,255,.14)"/>
+
+          <rect x="62" y="266" width="236" height="112" rx="18" fill="url(#tierA)"/>
+          <rect x="62" y="266" width="236" height="112" rx="18" fill="url(#tierStripe)"/>
+          <rect x="52" y="248" width="256" height="28" rx="14" fill="url(#frosting)"/>
+          <circle cx="92" cy="274" r="11" fill="url(#frosting)"/>
+          <circle cx="132" cy="278" r="9" fill="url(#frosting)"/>
+          <circle cx="180" cy="280" r="10" fill="url(#frosting)"/>
+          <circle cx="228" cy="278" r="9" fill="url(#frosting)"/>
+          <circle cx="268" cy="274" r="11" fill="url(#frosting)"/>
+
+          <g fill="#fff" opacity=".45">
+            <circle cx="98" cy="318" r="3.4"/>
+            <circle cx="126" cy="340" r="2.6"/>
+            <circle cx="164" cy="320" r="2.8"/>
+            <circle cx="202" cy="342" r="2.6"/>
+            <circle cx="238" cy="318" r="3.4"/>
+            <circle cx="262" cy="342" r="2.6"/>
+          </g>
+          <g>
+            <circle cx="150" cy="246" r="7" fill="#ff4d6d"/>
+            <path d="M150 240l4-5" stroke="#79c979" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="210" cy="246" r="7" fill="#ff4d6d"/>
+            <path d="M210 240l4-5" stroke="#79c979" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <rect x="106" y="186" width="148" height="82" rx="14" fill="url(#tierB)"/>
+          <rect x="106" y="186" width="148" height="82" rx="14" fill="url(#tierStripe)"/>
+          <rect x="96" y="168" width="168" height="26" rx="13" fill="url(#frosting)"/>
+          <circle cx="122" cy="192" r="9" fill="url(#frosting)"/>
+          <circle cx="152" cy="194" r="8" fill="url(#frosting)"/>
+          <circle cx="180" cy="195" r="9" fill="url(#frosting)"/>
+          <circle cx="208" cy="194" r="8" fill="url(#frosting)"/>
+          <circle cx="238" cy="192" r="9" fill="url(#frosting)"/>
+
+          <g fill="#fff" opacity=".45">
+            <circle cx="136" cy="228" r="3"/>
+            <circle cx="166" cy="244" r="2.4"/>
+            <circle cx="198" cy="226" r="2.6"/>
+            <circle cx="228" cy="242" r="2.4"/>
+          </g>
+
+          <!-- 蜡烛 -->
+          <g>
+            <rect x="120" y="110" width="8" height="58" rx="4" fill="url(#candleStripe)"/>
+            <line x1="124" y1="110" x2="124" y2="103" stroke="#7a4b32" stroke-width="2"/>
+            <g transform="translate(124,110)"><path class="flame" style="--fd:.1s" d="M0 0 C-6 -8 -5 -17 0 -25 C5 -17 6 -8 0 0 Z" fill="url(#flame)"/></g>
+            <circle class="smoke" cx="124" cy="98" r="3.4" fill="#fff" style="--d:0s"/>
+          </g>
+          <g>
+            <rect x="148" y="110" width="8" height="58" rx="4" fill="url(#candleStripe)"/>
+            <line x1="152" y1="110" x2="152" y2="103" stroke="#7a4b32" stroke-width="2"/>
+            <g transform="translate(152,110)"><path class="flame" style="--fd:.35s" d="M0 0 C-6 -8 -5 -17 0 -25 C5 -17 6 -8 0 0 Z" fill="url(#flame)"/></g>
+            <circle class="smoke" cx="152" cy="98" r="3.4" fill="#fff" style="--d:.12s"/>
+          </g>
+          <g>
+            <rect x="176" y="110" width="8" height="58" rx="4" fill="url(#candleStripe)"/>
+            <line x1="180" y1="110" x2="180" y2="103" stroke="#7a4b32" stroke-width="2"/>
+            <g transform="translate(180,110)"><path class="flame" style="--fd:.2s" d="M0 0 C-6 -8 -5 -17 0 -25 C5 -17 6 -8 0 0 Z" fill="url(#flame)"/></g>
+            <circle class="smoke" cx="180" cy="98" r="3.4" fill="#fff" style="--d:.24s"/>
+          </g>
+          <g>
+            <rect x="204" y="110" width="8" height="58" rx="4" fill="url(#candleStripe)"/>
+            <line x1="208" y1="110" x2="208" y2="103" stroke="#7a4b32" stroke-width="2"/>
+            <g transform="translate(208,110)"><path class="flame" style="--fd:.45s" d="M0 0 C-6 -8 -5 -17 0 -25 C5 -17 6 -8 0 0 Z" fill="url(#flame)"/></g>
+            <circle class="smoke" cx="208" cy="98" r="3.4" fill="#fff" style="--d:.36s"/>
+          </g>
+          <g>
+            <rect x="232" y="110" width="8" height="58" rx="4" fill="url(#candleStripe)"/>
+            <line x1="236" y1="110" x2="236" y2="103" stroke="#7a4b32" stroke-width="2"/>
+            <g transform="translate(236,110)"><path class="flame" style="--fd:.05s" d="M0 0 C-6 -8 -5 -17 0 -25 C5 -17 6 -8 0 0 Z" fill="url(#flame)"/></g>
+            <circle class="smoke" cx="236" cy="98" r="3.4" fill="#fff" style="--d:.48s"/>
+          </g>
+        </svg>
+      </div>
+      <button class="primary-btn" id="blowBtn" type="button">吹灭蜡烛</button>
+      <p class="scene-hint">烛光熄灭的那一刻，愿望就会出发</p>
+    </div>
+    <button class="back-btn" type="button" data-back>← 回到蛋糕</button>
+  </section>
+
+  <!-- 明星祝福 -->
+  <section class="scene scene-star" id="scene-star">
+    <div class="star-stage" id="starStage">
+      <div class="star-photo-wrap">
+        <img class="star-photo" src="assets/star.jpg" alt="鞠婧祎">
+      </div>
+      <div class="chat">
+        <p class="chat-name">鞠婧祎</p>
+        <div class="msg">
+          <img class="chat-avatar" src="assets/star.jpg" alt="">
+          <div class="bubble">
+            <span id="chatText"></span><span class="caret" id="caret"></span>
+          </div>
+        </div>
+      </div>
+      <p class="star-note">来自偶像的生日祝福</p>
+    </div>
+    <button class="back-btn" type="button" data-back>← 回到蛋糕</button>
+  </section>
+
+  <!-- 惊喜礼盒 / 财神 -->
+  <section class="scene scene-gift" id="scene-gift">
+    <div class="gift-stage" id="giftStage">
+      <div class="gift" id="giftBox">
+        <div class="box"><span class="ribbon-v"></span></div>
+        <div class="lid"><span class="ribbon-h"></span><span class="bow"></span></div>
+      </div>
+      <p class="gift-hint">准备拆开你的礼物…</p>
+    </div>
+
+    <div class="god-stage">
+      <img class="god-img" src="assets/caishen.jpg" alt="财神爷捧着金元宝递向你">
+      <h2 class="god-title">接住这份财气</h2>
+      <p class="god-sub">财源滚滚 · 好运连连</p>
+    </div>
+
+    <div class="coins" id="coins" aria-hidden="true"></div>
+    <button class="back-btn light" type="button" data-back>← 回到蛋糕</button>
+  </section>
+
+</main>
+
+<script src="js/main.js"></script>
+</body>
+</html>
